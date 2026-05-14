@@ -8,6 +8,16 @@
     mode: "0600"
   notify: Reapply netplan
 
+- name: Configure systemd-resolved to use our DNS
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/k8s.conf
+    content: |
+      [Resolve]
+      DNS={{ dns_server_ip }}
+      Domains=~{{ dns_search_domain }}
+    mode: "0644"
+  notify: Restart systemd-resolved
+
 - name: Apply pending network changes
   ansible.builtin.meta: flush_handlers
 
