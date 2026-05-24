@@ -8,6 +8,12 @@
     mode: "0600"
   notify: Reapply netplan
 
+- name: Create systemd-resolved config dir
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    mode: "0755"
+
 - name: Configure systemd-resolved to use our DNS
   ansible.builtin.copy:
     dest: /etc/systemd/resolved.conf.d/k8s.conf

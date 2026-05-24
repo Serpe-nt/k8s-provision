@@ -1,7 +1,7 @@
 ---
 - name: Get master certificate
   ansible.builtin.command:
-    cmd: "kubeadm init phase upload-certs --upload-certs "
+    cmd: "kubeadm init phase upload-certs --upload-certs --config /etc/k8s_bootstrap/kubeadm-config.yaml"
   register: control_plane_join_cert_result
   delegate_to: "{{ primary_master }}"
   changed_when: false

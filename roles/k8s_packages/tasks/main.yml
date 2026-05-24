@@ -52,5 +52,5 @@
 - name: Set kubelet node IP
   ansible.builtin.lineinfile:
     path: /etc/default/kubelet
-    line: "KUBELET_EXTRA_ARGS=--node_ip={{ k8s_net_ip }}"
+    line: "KUBELET_EXTRA_ARGS=--node-ip={{ k8s_net_ip }}"
     create: true
