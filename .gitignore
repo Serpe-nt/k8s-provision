@@ -19,4 +19,4 @@ Thumbs.db
 *.key
 *.kubeconfig
 kubeconfig
-
+k8s-lab-root.crt
