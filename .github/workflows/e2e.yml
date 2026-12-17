@@ -58,6 +58,7 @@ jobs:
           kubectl version || true
           containerd --version || true
           kubeadm version -o short || true
+          apt-cache policy kubeadm | head -4 || true
 
       - name: Diagnostics
         if: failure()
