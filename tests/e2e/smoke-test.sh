@@ -28,8 +28,20 @@ kubectl get pods -l app=web -o wide
 echo "::endgroup::"
 
 echo "::group::Reach the app through its Service name"
-page=$(kubectl run probe --image=busybox:1.36 --restart=Never --rm -i --pod-running-timeout=3m \
-  --command -- wget -q -O- -T 10 http://web.default.svc.cluster.local)
+# A plain pod plus `kubectl logs` instead of `kubectl run -i`: attaching races
+# with short-lived containers and can lose their output.
+kubectl run probe --image=busybox:1.36 --restart=Never --command -- \
+  sh -c 'for i in 1 2 3 4 5 6; do wget -q -O- -T 5 http://web.default.svc.cluster.local && exit 0; sleep 5; done; exit 1'
+phase=Pending
+for _ in $(seq 90); do
+  phase=$(kubectl get pod probe -o jsonpath='{.status.phase}')
+  [[ $phase == Succeeded || $phase == Failed ]] && break
+  sleep 2
+done
+echo "probe pod: ${phase}"
+page=$(kubectl logs probe)
+printf "%s\n" "$page" | grep -i "<title>" || printf "%s\n" "$page" | tail -5
+[[ $phase == Succeeded ]]
 grep -q "Welcome to nginx" <<<"$page"
 echo "::endgroup::"
 
