@@ -1,89 +1,71 @@
+<p align="center">
+  <img src="docs/images/banner.svg" alt="k8s-provision: Ansible and kubeadm turn bare Ubuntu VMs into a highly available Kubernetes cluster" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/ci.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/e2e.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
+  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/security.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/security.yml/badge.svg" alt="Security"></a>
+  <img src="https://img.shields.io/badge/ansible--lint-production-brightgreen" alt="ansible-lint: production profile">
+  <img src="https://img.shields.io/badge/Kubernetes-v1.35-326CE5?logo=kubernetes&logoColor=white" alt="Kubernetes v1.35">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+</p>
+
 # k8s-provision
 
-[![CI](https://github.com/Serpe-nt/k8s-provision/actions/workflows/ci.yml/badge.svg)](https://github.com/Serpe-nt/k8s-provision/actions/workflows/ci.yml)
-[![Security](https://github.com/Serpe-nt/k8s-provision/actions/workflows/security.yml/badge.svg)](https://github.com/Serpe-nt/k8s-provision/actions/workflows/security.yml)
-![ansible-lint](https://img.shields.io/badge/ansible--lint-production-brightgreen)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-v1.35-326CE5?logo=kubernetes&logoColor=white)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+Ansible playbooks that build a highly available Kubernetes cluster on bare Ubuntu VMs with kubeadm.
+One run gives you three control plane nodes behind HAProxy, four workers, containerd and Calico.
+It runs on my libvirt/KVM homelab.
 
-Ansible playbooks that turn bare Ubuntu VMs into a highly available Kubernetes cluster with kubeadm:
-three stacked control plane nodes behind an HAProxy load balancer, four workers, containerd and Calico.
-Built and run on a libvirt/KVM homelab.
+Every push also builds a real cluster in CI from the same `site.yml` and checks that it works.
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    admin([Admin / kubectl]) --> lb
+<p align="center">
+  <img src="docs/images/architecture.svg" alt="Clients reach HAProxy, which sends API traffic on 6443 to master1-3 and ingress traffic to NodePorts 30080/30443 on worker1-4, all on the k8s-net 10.10.0.0/24 network" width="100%">
+</p>
 
-    subgraph net["k8s-net 10.10.0.0/24 (libvirt bridge)"]
-        lb["HAProxy load balancer<br/>:6443 API · :80/:443 ingress"]
+- HAProxy serves the API at `cluster-endpoint.k8s.local:6443`. It health-checks each API server on `/healthz`.
+- Each node has two networks. Ansible reaches it over the management network, `192.168.10.0/24`.
+  Cluster traffic stays on `eth2`: kubelet, the API server and Calico all bind there.
+- Calico runs through the Tigera operator with no encapsulation. Pods get addresses from `10.100.0.0/16`.
+- etcd is stacked: each control plane node runs its own member.
 
-        subgraph cp["Control plane (stacked etcd)"]
-            m1[master1<br/>10.10.0.11]
-            m2[master2<br/>10.10.0.12]
-            m3[master3<br/>10.10.0.13]
-        end
+## How `site.yml` runs
 
-        subgraph wk["Workers"]
-            w1[worker1<br/>10.10.0.30]
-            w2[worker2<br/>10.10.0.31]
-            w3[worker3<br/>10.10.0.32]
-            w4[worker4<br/>10.10.0.33]
-        end
-    end
+<p align="center">
+  <img src="docs/images/playbook.svg" alt="Four plays: common setup on all hosts, kubeadm init on the first master, other masters join one at a time, then workers join" width="100%">
+</p>
 
-    lb -- "API :6443" --> cp
-    lb -- "ingress NodePort :30080/:30443" --> wk
-```
+The four plays run in order. First, every host gets the same base setup.
+Then the first master runs `kubeadm init` and installs Calico.
+The other masters join one at a time. The workers join last.
 
-- **API endpoint:** `cluster-endpoint.k8s.local:6443`, served by HAProxy with `/healthz` checks against every API server.
-- **Two NICs per node:** a management network (`192.168.10.0/24`, used by Ansible over SSH) and a dedicated cluster network on `eth2`. kubelet, the API server and Calico are all pinned to the cluster network.
-- **CNI:** Calico via the Tigera operator, no encapsulation, pod CIDR `10.100.0.0/16`.
-
-## What the playbook does
-
-`site.yml` runs in four plays:
-
-| Play | Hosts | Roles |
-| --- | --- | --- |
-| Common setup | all | `ssh_hardening` → `swapoff` → `k8s_kernel_modules` → `containerd` → `network` → `k8s_packages` |
-| Initialize first master | `control_plane[0]` | `master_init` |
-| Join control plane | `control_plane[1:]` (one at a time) | `control_plane_join` |
-| Join workers | `workers` | `worker_join` |
-
-| Role | Purpose |
+| Role | What it does |
 | --- | --- |
-| `ssh_hardening` | Drop-in `sshd` config: key-only auth, `AllowUsers`, modern KEX/ciphers/MACs, validated with `sshd -t` before it's applied |
-| `swapoff` | Disables swap now and on boot (kubelet requirement) |
-| `k8s_kernel_modules` | Loads `overlay` and `br_netfilter`, sets IP forwarding and bridge netfilter sysctls |
-| `containerd` | Installs containerd, enables the systemd cgroup driver, points CNI at `/opt/cni/bin` |
-| `network` | Configures the cluster NIC via netplan and split DNS via systemd-resolved |
-| `k8s_packages` | Adds the `pkgs.k8s.io` v1.35 repo, installs and holds kubelet/kubeadm/kubectl, sets `--node-ip` |
-| `master_init` | `kubeadm init` from a templated config, sets up kubectl, installs the Tigera operator and Calico, waits for readiness |
-| `control_plane_join` | Uploads certs on the first master, then joins extra control plane nodes with a templated `JoinConfiguration` |
-| `worker_join` | Fetches a fresh join token and joins workers |
+| `ssh_hardening` | Installs a drop-in `sshd` config: key-only login, `AllowUsers`, modern ciphers. `sshd -t` checks it before it goes live. |
+| `swapoff` | Runs `swapoff -a` and removes the `/swapfile` mount. kubelet won't start with swap on. |
+| `k8s_kernel_modules` | Loads `overlay` and `br_netfilter`. Sets IP forwarding and the bridge netfilter sysctls. |
+| `containerd` | Installs containerd with the systemd cgroup driver and the CNI path at `/opt/cni/bin`. Restarts it only when the config changes. |
+| `network` | Sets up the cluster NIC with netplan and split DNS with systemd-resolved. |
+| `k8s_packages` | Adds the `pkgs.k8s.io` v1.35 repo and pins Kubernetes packages to it. Installs and holds kubelet, kubeadm and kubectl. Sets kubelet's `--node-ip`. |
+| `master_init` | Runs `kubeadm init` from a template and sets up kubectl. Installs the Tigera operator and Calico, then waits until they are Ready. Applies them again only when `kubectl diff` finds a change. |
+| `control_plane_join` | Uploads the control plane certs, then joins the node with a templated `JoinConfiguration`. |
+| `worker_join` | Gets a fresh join token and joins the worker. |
 
-## Repository layout
-
-```text
-.
-├── site.yml                    # main playbook
-├── playbooks/nopass_sudo.yml   # one-off bootstrap: passwordless sudo for the Ansible user
-├── inventory/
-│   ├── hosts.yml               # control_plane + workers, per-host IPs and interface
-│   └── group_vars/all.yml      # control plane endpoint, primary master
-├── roles/                      # one role per step, see table above
-├── haproxy.cfg                 # load balancer config (API + ingress)
-├── k8s-virt-net.xml            # libvirt network definition for the cluster network
-├── manageClusterState.sh       # start/stop all VMs in order with virsh
-└── postClone.sh                # reset hostname, machine-id and SSH host keys on a cloned VM
-```
+Each role has a tag with the same name. To skip a step, pass it to `--skip-tags`, for example `--skip-tags ssh_hardening`.
 
 ## Usage
 
-Requirements: Ansible 2.14+ (ansible-core) on the control machine, Ubuntu VMs reachable over SSH with key auth,
-and a DNS record for `cluster-endpoint.k8s.local` pointing at the load balancer.
+You need:
+
+- ansible-core 2.14 or newer on your machine
+- Ubuntu VMs you can reach over SSH with a key
+- a DNS record for `cluster-endpoint.k8s.local` that points at the load balancer
+
+Set your hosts in `inventory/hosts.yml`.
+Set `remote_user` and `private_key_file` in `ansible.cfg`.
+Then run:
 
 ```bash
 # 1. Install the collections the roles use
@@ -99,25 +81,65 @@ ansible-playbook site.yml
 ssh master1 kubectl get nodes -o wide
 ```
 
-Edit `inventory/hosts.yml` and `ansible.cfg` (`remote_user`, `private_key_file`) for your own hosts.
-Every role variable has a default in `roles/<role>/defaults/main.yml` and is prefixed with the role name,
-for example `master_init_pod_network_cidr` or `network_dns_server`.
+Every role variable has a default in `roles/<role>/defaults/main.yml`.
+Each name starts with its role, for example `master_init_pod_network_cidr` or `network_dns_server`.
 
-## CI
+## Testing
 
-Every push and pull request runs:
+<p align="center">
+  <img src="docs/images/ci.svg" alt="Pushes and pull requests run three workflows: CI lint checks, a Gitleaks secret scan, and an end-to-end run that provisions and tests a real cluster" width="100%">
+</p>
 
-- **yamllint** (strict) and **ansible-lint** on the `production` profile
-- **`ansible-playbook --syntax-check`** for every playbook
-- **ShellCheck** on the helper scripts
-- **Gitleaks** secret scanning over the full git history (also weekly)
+Three workflows run on GitHub Actions.
 
-Dependabot keeps the GitHub Actions and Python lint tooling up to date.
-To run the same checks before committing:
+**CI** runs on pull requests and on pushes to `main`.
+It runs yamllint in strict mode and ansible-lint on the `production` profile.
+It syntax-checks every playbook and runs ShellCheck on every shell script.
+
+**Security** runs Gitleaks over the full git history.
+It runs on pull requests, on pushes to `main` and once a week.
+
+**E2E** runs on every push that touches more than docs.
+It provisions a real cluster on the runner and tests it:
+
+1. Remove the runner's preinstalled Docker, containerd and kubectl, so the playbook starts from a clean machine.
+   The runner's Microsoft package repo stays. It ships newer kubeadm builds, so the run also tests the version pin.
+2. Run `site.yml` against the runner as a one-node cluster.
+3. Wait until the node and every pod in `kube-system` and `calico-system` are Ready.
+   Check that kubelet runs the minor version the role pins.
+4. Deploy nginx behind a Service. Fetch the page from another pod by its DNS name.
+   This checks scheduling, Calico routing, Service routing and CoreDNS.
+5. Run `site.yml` again. The run fails if any task reports a change.
+
+The E2E run has limits.
+It builds one node, so it doesn't test `control_plane_join`, `worker_join` or HAProxy.
+It skips `ssh_hardening` and `network`.
+On the runner they would lock SSH to a user that doesn't exist there and rewrite the only network interface.
+The lint checks still cover those roles.
+
+To run the lint checks before you commit:
 
 ```bash
 pip install pre-commit && pre-commit install
 pre-commit run --all-files
+```
+
+## Repository layout
+
+```text
+.
+├── site.yml                    # main playbook
+├── playbooks/nopass_sudo.yml   # one-off bootstrap: passwordless sudo for the Ansible user
+├── inventory/
+│   ├── hosts.yml               # control_plane + workers, per-host IPs and interface
+│   └── group_vars/all.yml      # control plane endpoint, primary master
+├── roles/                      # one role per step, see the table above
+├── tests/e2e/                  # CI inventory and scripts for the end-to-end run
+├── docs/images/                # diagrams used in this README
+├── haproxy.cfg                 # load balancer config (API + ingress)
+├── k8s-virt-net.xml            # libvirt network definition for the cluster network
+├── manageClusterState.sh       # start/stop all VMs in order with virsh
+└── postClone.sh                # reset hostname, machine-id and SSH host keys on a cloned VM
 ```
 
 ## License

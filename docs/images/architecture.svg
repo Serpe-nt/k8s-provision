@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-labelledby="t d">
+  <title id="t">Cluster architecture</title>
+  <desc id="d">Clients reach an HAProxy load balancer. It forwards the Kubernetes API on port 6443 to three control plane nodes and ingress traffic to NodePorts 30080 and 30443 on four workers. All nodes sit on the k8s-net cluster network 10.10.0.0/24.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111c33"/>
+    </linearGradient>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity="0.05"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .h { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; letter-spacing: 1.5px; }
+      .name { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #f8fafc; }
+      .txt { font: 400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #cbd5e1; }
+      .mono { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #cbd5e1; }
+      .monob { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .card { fill: #ffffff; fill-opacity: 0.045; stroke-width: 1.5; }
+      .flow { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 6; animation: flow 1.2s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -24; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+    </style>
+  </defs>
+
+  <rect width="960" height="600" rx="16" fill="url(#bg)"/>
+  <rect width="960" height="600" rx="16" fill="url(#dots)"/>
+
+  <!-- cluster network region -->
+  <rect x="470" y="40" width="460" height="520" rx="14" fill="#326ce5" fill-opacity="0.06" stroke="#326ce5" stroke-opacity="0.5" stroke-dasharray="4 5"/>
+  <text x="490" y="68" class="h" fill="#7aa2f7">K8S-NET · 10.10.0.0/24 · eth2</text>
+
+  <!-- clients -->
+  <g transform="translate(40 250)">
+    <rect width="150" height="96" rx="12" class="card" stroke="#64748b"/>
+    <text x="75" y="40" class="name" text-anchor="middle">Clients</text>
+    <text x="75" y="62" class="mono" text-anchor="middle">kubectl, browsers</text>
+  </g>
+
+  <!-- haproxy -->
+  <g transform="translate(250 214)">
+    <rect width="180" height="168" rx="12" class="card" stroke="#f59e0b"/>
+    <rect width="180" height="6" rx="3" fill="#f59e0b"/>
+    <text x="90" y="40" class="name" text-anchor="middle">HAProxy</text>
+    <text x="90" y="60" class="txt" text-anchor="middle">load balancer</text>
+    <text x="20" y="94" class="monob" fill="#fbbf24">:6443</text>
+    <text x="72" y="94" class="mono">API</text>
+    <text x="20" y="116" class="monob" fill="#fbbf24">:80 :443</text>
+    <text x="98" y="116" class="mono">ingress</text>
+    <text x="20" y="138" class="monob" fill="#fbbf24">:8404</text>
+    <text x="72" y="138" class="mono">stats</text>
+  </g>
+
+  <!-- control plane -->
+  <text x="490" y="104" class="h" fill="#93b4ff">CONTROL PLANE · STACKED ETCD</text>
+  <g transform="translate(490 120)">
+    <rect width="128" height="86" rx="12" class="card" stroke="#4f86f7"/>
+    <rect width="128" height="6" rx="3" fill="#4f86f7"/>
+    <text x="64" y="40" class="name" text-anchor="middle">master1</text>
+    <text x="64" y="62" class="mono" text-anchor="middle">10.10.0.11</text>
+  </g>
+  <g transform="translate(636 120)">
+    <rect width="128" height="86" rx="12" class="card" stroke="#4f86f7"/>
+    <rect width="128" height="6" rx="3" fill="#4f86f7"/>
+    <text x="64" y="40" class="name" text-anchor="middle">master2</text>
+    <text x="64" y="62" class="mono" text-anchor="middle">10.10.0.12</text>
+  </g>
+  <g transform="translate(782 120)">
+    <rect width="128" height="86" rx="12" class="card" stroke="#4f86f7"/>
+    <rect width="128" height="6" rx="3" fill="#4f86f7"/>
+    <text x="64" y="40" class="name" text-anchor="middle">master3</text>
+    <text x="64" y="62" class="mono" text-anchor="middle">10.10.0.13</text>
+  </g>
+  <text x="490" y="230" class="mono">API endpoint: cluster-endpoint.k8s.local:6443</text>
+
+  <!-- workers -->
+  <text x="490" y="300" class="h" fill="#5eead4">WORKERS · INGRESS NODEPORTS 30080 / 30443</text>
+  <g transform="translate(490 316)">
+    <rect width="98" height="86" rx="12" class="card" stroke="#2dd4bf"/>
+    <rect width="98" height="6" rx="3" fill="#2dd4bf"/>
+    <text x="49" y="40" class="name" text-anchor="middle">worker1</text>
+    <text x="49" y="62" class="mono" text-anchor="middle">10.10.0.30</text>
+  </g>
+  <g transform="translate(599 316)">
+    <rect width="98" height="86" rx="12" class="card" stroke="#2dd4bf"/>
+    <rect width="98" height="6" rx="3" fill="#2dd4bf"/>
+    <text x="49" y="40" class="name" text-anchor="middle">worker2</text>
+    <text x="49" y="62" class="mono" text-anchor="middle">10.10.0.31</text>
+  </g>
+  <g transform="translate(708 316)">
+    <rect width="98" height="86" rx="12" class="card" stroke="#2dd4bf"/>
+    <rect width="98" height="6" rx="3" fill="#2dd4bf"/>
+    <text x="49" y="40" class="name" text-anchor="middle">worker3</text>
+    <text x="49" y="62" class="mono" text-anchor="middle">10.10.0.32</text>
+  </g>
+  <g transform="translate(817 316)">
+    <rect width="98" height="86" rx="12" class="card" stroke="#2dd4bf"/>
+    <rect width="98" height="6" rx="3" fill="#2dd4bf"/>
+    <text x="49" y="40" class="name" text-anchor="middle">worker4</text>
+    <text x="49" y="62" class="mono" text-anchor="middle">10.10.0.33</text>
+  </g>
+
+  <!-- networking facts -->
+  <g transform="translate(490 440)">
+    <rect width="420" height="96" rx="12" class="card" stroke="#475569"/>
+    <text x="20" y="32" class="name">Calico CNI</text>
+    <text x="20" y="56" class="mono">pods 10.100.0.0/16 · no encapsulation</text>
+    <text x="20" y="78" class="mono">containerd · kubelet --node-ip on eth2</text>
+  </g>
+
+  <!-- flows -->
+  <path class="flow" d="M190 298 L246 298" marker-end="url(#arrow)"/>
+  <path class="flow" d="M430 262 C 455 262, 455 163, 486 163" marker-end="url(#arrow)"/>
+  <path class="flow" d="M430 334 C 455 334, 455 359, 486 359" marker-end="url(#arrow)"/>
+
+  <!-- management network note -->
+  <g transform="translate(40 440)">
+    <rect width="390" height="96" rx="12" class="card" stroke="#475569" stroke-dasharray="4 4"/>
+    <text x="20" y="32" class="name">Management network</text>
+    <text x="20" y="56" class="mono">192.168.10.0/24 · Ansible over SSH</text>
+    <text x="20" y="78" class="mono">separate NIC from the cluster network</text>
+  </g>
+</svg>

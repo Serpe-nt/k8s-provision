@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" aria-labelledby="t d">
+  <title id="t">site.yml plays</title>
+  <desc id="d">site.yml runs four plays in order: common setup on all hosts, kubeadm init on the first master, joining the other control plane nodes one at a time, then joining the workers.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111c33"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .step { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 1px; }
+      .name { font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #f8fafc; }
+      .hosts { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #94a3b8; }
+      .role { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e2e8f0; }
+      .card { fill: #ffffff; fill-opacity: 0.045; stroke-width: 1.5; }
+      .pill { fill: #ffffff; fill-opacity: 0.07; }
+      .flow { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 6; animation: flow 1.2s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -24; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+    </style>
+  </defs>
+
+  <rect width="960" height="380" rx="16" fill="url(#bg)"/>
+
+  <!-- play 1 -->
+  <g transform="translate(30 30)">
+    <rect width="230" height="320" rx="14" class="card" stroke="#a78bfa"/>
+    <text x="20" y="32" class="step" fill="#c4b5fd">PLAY 1</text>
+    <text x="20" y="58" class="name">Common setup</text>
+    <text x="20" y="78" class="hosts">hosts: all</text>
+    <g transform="translate(20 96)">
+      <rect width="190" height="28" rx="8" class="pill"/><text x="12" y="19" class="role">ssh_hardening</text>
+      <rect y="36" width="190" height="28" rx="8" class="pill"/><text x="12" y="55" class="role">swapoff</text>
+      <rect y="72" width="190" height="28" rx="8" class="pill"/><text x="12" y="91" class="role">k8s_kernel_modules</text>
+      <rect y="108" width="190" height="28" rx="8" class="pill"/><text x="12" y="127" class="role">containerd</text>
+      <rect y="144" width="190" height="28" rx="8" class="pill"/><text x="12" y="163" class="role">network</text>
+      <rect y="180" width="190" height="28" rx="8" class="pill"/><text x="12" y="199" class="role">k8s_packages</text>
+    </g>
+  </g>
+
+  <!-- play 2 -->
+  <g transform="translate(310 30)">
+    <rect width="180" height="320" rx="14" class="card" stroke="#4f86f7"/>
+    <text x="20" y="32" class="step" fill="#93b4ff">PLAY 2</text>
+    <text x="20" y="58" class="name">Init first master</text>
+    <text x="20" y="78" class="hosts">control_plane[0]</text>
+    <g transform="translate(20 96)">
+      <rect width="150" height="28" rx="8" class="pill"/><text x="12" y="19" class="role">master_init</text>
+    </g>
+    <text x="20" y="160" class="hosts">kubeadm init</text>
+    <text x="20" y="180" class="hosts">kubeconfig for user</text>
+    <text x="20" y="200" class="hosts">Tigera operator</text>
+    <text x="20" y="220" class="hosts">Calico, wait Ready</text>
+  </g>
+
+  <!-- play 3 -->
+  <g transform="translate(540 30)">
+    <rect width="200" height="320" rx="14" class="card" stroke="#4f86f7"/>
+    <text x="20" y="32" class="step" fill="#93b4ff">PLAY 3</text>
+    <text x="20" y="58" class="name">Join masters</text>
+    <text x="20" y="78" class="hosts">control_plane[1:]</text>
+    <text x="20" y="96" class="hosts">serial: 1</text>
+    <g transform="translate(20 114)">
+      <rect width="164" height="28" rx="8" class="pill"/><text x="12" y="19" class="role">control_plane_join</text>
+    </g>
+    <text x="20" y="178" class="hosts">upload certs</text>
+    <text x="20" y="198" class="hosts">fresh join token</text>
+    <text x="20" y="218" class="hosts">kubeadm join</text>
+  </g>
+
+  <!-- play 4 -->
+  <g transform="translate(790 30)">
+    <rect width="150" height="320" rx="14" class="card" stroke="#2dd4bf"/>
+    <text x="20" y="32" class="step" fill="#5eead4">PLAY 4</text>
+    <text x="20" y="58" class="name">Join workers</text>
+    <text x="20" y="78" class="hosts">hosts: workers</text>
+    <g transform="translate(20 96)">
+      <rect width="110" height="28" rx="8" class="pill"/><text x="12" y="19" class="role">worker_join</text>
+    </g>
+    <text x="20" y="160" class="hosts">fresh join token</text>
+    <text x="20" y="180" class="hosts">kubeadm join</text>
+  </g>
+
+  <path class="flow" d="M262 190 L306 190" marker-end="url(#arrow)"/>
+  <path class="flow" d="M492 190 L536 190" marker-end="url(#arrow)"/>
+  <path class="flow" d="M742 190 L786 190" marker-end="url(#arrow)"/>
+</svg>
