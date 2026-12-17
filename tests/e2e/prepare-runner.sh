@@ -19,14 +19,8 @@ sudo ip link delete docker0 2>/dev/null || true
 sudo iptables -P FORWARD ACCEPT
 # Make sure the test uses the kubectl the playbook installs
 sudo rm -f /usr/local/bin/kubectl
-# The image ships its own pkgs.k8s.io repo; left in place, apt would install
-# whatever Kubernetes version that repo has instead of the one the role pins
-echo "::group::Preinstalled Kubernetes apt sources"
-{ grep -rlE 'k8s\.io|kubernetes' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | tee /dev/stderr | xargs -r sudo rm -f
-sudo apt-get update -qq
-apt-cache policy kubeadm
-sudo rm -f /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-echo "::endgroup::"
+# packages.microsoft.com stays configured on purpose: it ships newer kubeadm/kubelet
+# builds, so the run also proves the k8s_packages apt pin picks pkgs.k8s.io.
 
 node_ip=$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1)}')
 echo "${node_ip} cluster-endpoint.k8s.local" | sudo tee -a /etc/hosts
