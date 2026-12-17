@@ -1,0 +1,11 @@
+---
+ansible_user: runner
+ansible_python_interpreter: /usr/bin/python3
+
+primary_master: "{{ groups['control_plane'][0] }}"
+# The workflow maps this name to the runner's IP in /etc/hosts
+control_plane_endpoint: cluster-endpoint.k8s.local
+
+# The runner has a single NIC, so the cluster network is the default one
+k8s_interface: "{{ ansible_default_ipv4.interface }}"
+k8s_net_ip: "{{ ansible_default_ipv4.address }}"

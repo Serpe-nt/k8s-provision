@@ -1,0 +1,71 @@
+---
+name: E2E
+
+on:
+  push:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  single-node:
+    name: Single-node cluster (kubeadm + Calico)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ANSIBLE_FORCE_COLOR: "1"
+      # The runner has one NIC and is reached over SSH by nothing, so these two
+      # roles are skipped: netplan would reconfigure the only interface.
+      PLAYBOOK_ARGS: -i tests/e2e/inventory site.yml --skip-tags ssh_hardening,network
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install Ansible
+        run: |
+          pip install -r requirements-dev.txt
+          ansible-galaxy collection install -r collections/requirements.yml
+
+      - name: Prepare runner
+        run: tests/e2e/prepare-runner.sh
+
+      - name: Provision cluster (site.yml)
+        run: ansible-playbook $PLAYBOOK_ARGS
+
+      - name: Smoke test
+        run: tests/e2e/smoke-test.sh
+
+      - name: Idempotence (second run changes nothing)
+        run: tests/e2e/check-idempotence.sh $PLAYBOOK_ARGS
+
+      - name: Versions
+        if: always()
+        run: |
+          kubectl version || true
+          containerd --version || true
+          kubeadm version -o short || true
+
+      - name: Diagnostics
+        if: failure()
+        run: |
+          kubectl get nodes -o wide || true
+          kubectl get pods -A -o wide || true
+          kubectl get events -A --sort-by=.lastTimestamp | tail -60 || true
+          for ns in kube-system calico-system tigera-operator default; do
+            kubectl -n "$ns" describe pods 2>/dev/null | grep -A15 -E '^Events:' | tail -60 || true
+          done
+          sudo journalctl -u kubelet --no-pager | tail -120 || true
+          sudo journalctl -u containerd --no-pager | tail -60 || true

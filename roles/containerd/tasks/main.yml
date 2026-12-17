@@ -12,19 +12,21 @@
     group: root
     mode: "0744"
 
-- name: Generate default Containerd config
-  ansible.builtin.shell:
-    cmd: "containerd config default > /etc/containerd/config.toml"
+- name: Render default containerd config
+  ansible.builtin.command:
+    cmd: containerd config default
+  register: containerd_default_config
   changed_when: false
 
-- name: Fix containerd cgroup and correct k8s cni plugin bin path
-  ansible.builtin.replace:
-    path: /etc/containerd/config.toml
-    regexp: "{{ item.regexp }}"
-    replace: "{{ item.replace }}"
-  loop:
-    - regexp: "SystemdCgroup = false"
-      replace: "SystemdCgroup = true"
-    - regexp: 'bin_dir = "/usr/lib/cni"'
-      replace: 'bin_dir = "/opt/cni/bin"'
+- name: Write containerd config with systemd cgroups and the k8s CNI bin path
+  ansible.builtin.copy:
+    dest: /etc/containerd/config.toml
+    # Trailing newline keeps the file byte-identical to the old `containerd config default > file` output
+    content: >-
+      {{ containerd_default_config.stdout
+         | replace('SystemdCgroup = false', 'SystemdCgroup = true')
+         | replace('bin_dir = "/usr/lib/cni"', 'bin_dir = "/opt/cni/bin"') ~ '\n' }}
+    owner: root
+    group: root
+    mode: "0644"
   notify: Restart containerd

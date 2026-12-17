@@ -18,6 +18,7 @@
   ansible.builtin.shell:
     cmd: "set -o pipefail && curl -fsSL {{ k8s_packages_sign_key }} | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg"
     creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+    executable: /bin/bash
   # noqa: command-instead-of-module
 
 - name: Touch up gpg key prem

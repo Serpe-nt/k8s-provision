@@ -48,4 +48,4 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run ShellCheck
-        run: shellcheck --severity=style *.sh
+        run: git ls-files -z "*.sh" | xargs -0 shellcheck --severity=style

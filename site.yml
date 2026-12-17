@@ -3,28 +3,28 @@
   hosts: all
   become: true
   roles:
-    - ssh_hardening
-    - swapoff
-    - k8s_kernel_modules
-    - containerd
-    - network
-    - k8s_packages
+    - { role: ssh_hardening, tags: [ssh_hardening] }
+    - { role: swapoff, tags: [swapoff] }
+    - { role: k8s_kernel_modules, tags: [k8s_kernel_modules] }
+    - { role: containerd, tags: [containerd] }
+    - { role: network, tags: [network] }
+    - { role: k8s_packages, tags: [k8s_packages] }
 
 - name: Initialize first master node
   hosts: control_plane[0]
   become: true
   roles:
-    - master_init
+    - { role: master_init, tags: [master_init] }
 
 - name: Join remaining control plane nodes
   hosts: control_plane[1:]
   become: true
   serial: 1
   roles:
-    - control_plane_join
+    - { role: control_plane_join, tags: [control_plane_join] }
 
 - name: Join workers
   hosts: workers
   become: true
   roles:
-    - worker_join
+    - { role: worker_join, tags: [worker_join] }
