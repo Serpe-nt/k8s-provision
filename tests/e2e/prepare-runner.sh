@@ -22,7 +22,9 @@ sudo rm -f /usr/local/bin/kubectl
 # The image ships its own pkgs.k8s.io repo; left in place, apt would install
 # whatever Kubernetes version that repo has instead of the one the role pins
 echo "::group::Preinstalled Kubernetes apt sources"
-{ grep -rl 'pkgs.k8s.io' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | tee /dev/stderr | xargs -r sudo rm -f
+{ grep -rlE 'k8s\.io|kubernetes' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null || true; } | tee /dev/stderr | xargs -r sudo rm -f
+sudo apt-get update -qq
+apt-cache policy kubeadm
 sudo rm -f /etc/apt/keyrings/kubernetes-apt-keyring.gpg
 echo "::endgroup::"
 
