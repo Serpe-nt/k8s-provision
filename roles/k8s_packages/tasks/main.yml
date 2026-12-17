@@ -16,7 +16,7 @@
 
 - name: Download k8s apt sign key
   ansible.builtin.shell:
-    cmd: "set -o pipefail && curl -fsSL {{ k8s_sign_key }} | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg"
+    cmd: "set -o pipefail && curl -fsSL {{ k8s_packages_sign_key }} | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg"
     creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
   # noqa: command-instead-of-module
 
@@ -27,7 +27,7 @@
 
 - name: Add k8s apt repository
   ansible.builtin.apt_repository:
-    repo: "{{ k8s_apt_repo }}"
+    repo: "{{ k8s_packages_apt_repo }}"
     filename: kubernetes.list
 
 - name: Install kubelet, kubeadm, kubectl
@@ -54,3 +54,4 @@
     path: /etc/default/kubelet
     line: "KUBELET_EXTRA_ARGS=--node-ip={{ k8s_net_ip }}"
     create: true
+    mode: "0644"

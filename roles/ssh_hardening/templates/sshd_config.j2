@@ -1,7 +1,7 @@
 # Managed by Ansible — do not edit manually
 
 # Network
-Port {{ ssh_port | default(22) }}
+Port {{ ssh_hardening_port | default(22) }}
 AddressFamily inet
 ListenAddress 0.0.0.0
 
@@ -15,7 +15,7 @@ MaxAuthTries 3
 MaxSessions 5
 
 # Only allow specific users
-AllowUsers {{ ssh_allowed_users | default('ubuntu') }}
+AllowUsers {{ ssh_hardening_allowed_users | default('ubuntu') }}
 
 # Protocol hardening
 Protocol 2

@@ -19,8 +19,8 @@
     dest: /etc/systemd/resolved.conf.d/k8s.conf
     content: |
       [Resolve]
-      DNS={{ dns_server_ip }}
-      Domains=~{{ dns_search_domain }}
+      DNS={{ network_dns_server }}
+      Domains=~{{ network_dns_search_domain }}
     mode: "0644"
   notify: Restart systemd-resolved
 

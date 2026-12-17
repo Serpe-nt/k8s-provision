@@ -1,4 +1,4 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 
 inventory=(loadBalancer master1 master2 master3 worker1 worker2 worker3 worker4)
 
@@ -29,7 +29,7 @@ fi
 
 if [ "$1" == shutdown ]; then
   for ((i = ${#inventory[@]} - 1; i >= 0; i--)); do
-    virsh shutdown "$i"
+    virsh shutdown "${inventory[i]}"
     sleep 2
   done
 fi

@@ -1,2 +1,2 @@
 ---
-swap_file_path: /swapfile
+swapoff_file_path: /swapfile
