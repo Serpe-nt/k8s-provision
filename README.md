@@ -17,7 +17,7 @@ Ansible playbooks that build a highly available Kubernetes cluster on bare Ubunt
 One run gives you three control plane nodes behind HAProxy, four workers, containerd and Calico.
 It runs on my libvirt/KVM homelab.
 
-Every push also builds a real cluster in CI from the same `site.yml` and checks that it works.
+CI also builds a real cluster from the same `site.yml` on every code change and checks that it works.
 
 ## Architecture
 
@@ -99,7 +99,7 @@ It syntax-checks every playbook and runs ShellCheck on every shell script.
 **Security** runs Gitleaks over the full git history.
 It runs on pull requests, on pushes to `main` and once a week.
 
-**E2E** runs on every push that touches more than docs.
+**E2E** runs on every push that touches more than docs. It takes about 4 minutes.
 It provisions a real cluster on the runner and tests it:
 
 1. Remove the runner's preinstalled Docker, containerd and kubectl, so the playbook starts from a clean machine.
@@ -111,8 +111,7 @@ It provisions a real cluster on the runner and tests it:
    This checks scheduling, Calico routing, Service routing and CoreDNS.
 5. Run `site.yml` again. The run fails if any task reports a change.
 
-The E2E run has limits.
-It builds one node, so it doesn't test `control_plane_join`, `worker_join` or HAProxy.
+The E2E run builds one node, so it doesn't test `control_plane_join`, `worker_join` or HAProxy.
 It skips `ssh_hardening` and `network`.
 On the runner they would lock SSH to a user that doesn't exist there and rewrite the only network interface.
 The lint checks still cover those roles.
