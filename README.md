@@ -14,7 +14,8 @@
 # k8s-provision
 
 Ansible playbooks that build a highly available Kubernetes cluster on bare Ubuntu VMs with kubeadm.
-One run gives you three control plane nodes behind HAProxy, four workers, containerd and Calico.
+One run sets up three control plane nodes and four workers with containerd and Calico.
+An HAProxy load balancer in front of the API uses the config in `haproxy.cfg`.
 It runs on my libvirt/KVM homelab.
 
 CI also builds a real cluster from the same `site.yml` on every code change and checks that it works.
@@ -61,6 +62,7 @@ You need:
 
 - ansible-core 2.14 or newer on your machine
 - Ubuntu VMs you can reach over SSH with a key
+- a load balancer running `haproxy.cfg` (the playbook doesn't install it)
 - a DNS record for `cluster-endpoint.k8s.local` that points at the load balancer
 
 Set your hosts in `inventory/hosts.yml`.
@@ -81,8 +83,9 @@ ansible-playbook site.yml
 ssh master1 kubectl get nodes -o wide
 ```
 
-Every role variable has a default in `roles/<role>/defaults/main.yml`.
+Role variables have defaults in `roles/<role>/defaults/main.yml`.
 Each name starts with its role, for example `master_init_pod_network_cidr` or `network_dns_server`.
+The inventory sets the rest: `k8s_net_ip` and `k8s_interface` per host, `control_plane_endpoint` and `primary_master` for the cluster.
 
 ## Testing
 
