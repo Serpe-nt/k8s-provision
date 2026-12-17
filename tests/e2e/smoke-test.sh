@@ -11,6 +11,12 @@ kubectl get nodes -o wide
 kubectl get pods -A -o wide
 echo "::endgroup::"
 
+# The node must run the minor version the k8s_packages role pins (e.g. v1.35)
+want=$(grep -oE 'stable:/v1\.[0-9]+' roles/k8s_packages/defaults/main.yml | head -1 | cut -d/ -f2)
+got=$(kubectl get nodes -o jsonpath='{.items[0].status.nodeInfo.kubeletVersion}')
+echo "kubelet ${got}, pinned ${want}"
+[[ "$got" == "$want".* ]]
+
 # Single node: let ordinary workloads schedule on the control plane
 kubectl taint nodes --all node-role.kubernetes.io/control-plane- || true
 

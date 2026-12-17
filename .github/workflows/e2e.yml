@@ -49,7 +49,8 @@ jobs:
         run: tests/e2e/smoke-test.sh
 
       - name: Idempotence (second run changes nothing)
-        run: tests/e2e/check-idempotence.sh $PLAYBOOK_ARGS
+        # -v prints each task's result, so a change shows what changed
+        run: tests/e2e/check-idempotence.sh $PLAYBOOK_ARGS -v
 
       - name: Versions
         if: always()
