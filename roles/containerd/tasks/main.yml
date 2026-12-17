@@ -21,11 +21,11 @@
 - name: Write containerd config with systemd cgroups and the k8s CNI bin path
   ansible.builtin.copy:
     dest: /etc/containerd/config.toml
-    # Trailing newline keeps the file byte-identical to the old `containerd config default > file` output
-    content: >-
+    # Literal block keeps the trailing newline, so the file matches `containerd config default > file`
+    content: |
       {{ containerd_default_config.stdout
          | replace('SystemdCgroup = false', 'SystemdCgroup = true')
-         | replace('bin_dir = "/usr/lib/cni"', 'bin_dir = "/opt/cni/bin"') ~ '\n' }}
+         | replace('bin_dir = "/usr/lib/cni"', 'bin_dir = "/opt/cni/bin"') }}
     owner: root
     group: root
     mode: "0644"
