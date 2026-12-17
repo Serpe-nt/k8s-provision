@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="t d">
+  <title id="t">CI pipeline</title>
+  <desc id="d">Pushes and pull requests run three workflows. CI lints YAML, Ansible and shell scripts and syntax-checks the playbooks. Security scans the full git history for secrets with Gitleaks. E2E prepares a GitHub runner, provisions a real single-node cluster with site.yml, smoke-tests it and runs the playbook again to prove idempotence.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#111c33"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .lane { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 1px; }
+      .job { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e2e8f0; }
+      .name { font: 700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #f8fafc; }
+      .small { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #94a3b8; }
+      .pill { fill: #ffffff; fill-opacity: 0.07; stroke-width: 1.2; }
+      .ok { fill: #22c55e; }
+      .flow { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 6; animation: flow 1.2s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -24; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+    </style>
+  </defs>
+
+  <rect width="960" height="300" rx="16" fill="url(#bg)"/>
+
+  <!-- trigger -->
+  <g transform="translate(30 116)">
+    <rect width="120" height="68" rx="12" fill="#ffffff" fill-opacity="0.045" stroke="#64748b" stroke-width="1.5"/>
+    <text x="60" y="30" class="name" text-anchor="middle">git push</text>
+    <text x="60" y="50" class="small" text-anchor="middle">or pull request</text>
+  </g>
+
+  <path class="flow" d="M152 140 C 175 140, 170 62, 196 62" marker-end="url(#arrow)"/>
+  <path class="flow" d="M152 150 L196 150" marker-end="url(#arrow)"/>
+  <path class="flow" d="M152 160 C 175 160, 170 238, 196 238" marker-end="url(#arrow)"/>
+
+  <!-- CI lane -->
+  <text x="200" y="40" class="lane" fill="#93b4ff">CI</text>
+  <g transform="translate(200 48)">
+    <rect width="120" height="30" rx="8" class="pill" stroke="#4f86f7"/><text x="60" y="20" class="job" text-anchor="middle">yamllint</text>
+    <rect x="132" width="210" height="30" rx="8" class="pill" stroke="#4f86f7"/><text x="237" y="20" class="job" text-anchor="middle">ansible-lint · production</text>
+    <rect x="354" width="130" height="30" rx="8" class="pill" stroke="#4f86f7"/><text x="419" y="20" class="job" text-anchor="middle">syntax-check</text>
+    <rect x="496" width="120" height="30" rx="8" class="pill" stroke="#4f86f7"/><text x="556" y="20" class="job" text-anchor="middle">ShellCheck</text>
+  </g>
+
+  <!-- Security lane -->
+  <text x="200" y="128" class="lane" fill="#fca5a5">SECURITY</text>
+  <g transform="translate(200 136)">
+    <rect width="340" height="30" rx="8" class="pill" stroke="#f87171"/><text x="170" y="20" class="job" text-anchor="middle">Gitleaks · full history · weekly too</text>
+  </g>
+
+  <!-- E2E lane -->
+  <text x="200" y="216" class="lane" fill="#5eead4">E2E · REAL CLUSTER ON THE RUNNER</text>
+  <g transform="translate(200 224)">
+    <rect width="140" height="30" rx="8" class="pill" stroke="#2dd4bf"/><text x="70" y="20" class="job" text-anchor="middle">prepare runner</text>
+    <rect x="160" width="120" height="30" rx="8" class="pill" stroke="#2dd4bf"/><text x="220" y="20" class="job" text-anchor="middle">site.yml</text>
+    <rect x="300" width="130" height="30" rx="8" class="pill" stroke="#2dd4bf"/><text x="365" y="20" class="job" text-anchor="middle">smoke test</text>
+    <rect x="450" width="166" height="30" rx="8" class="pill" stroke="#2dd4bf"/><text x="533" y="20" class="job" text-anchor="middle">2nd run: changed=0</text>
+    <path d="M141 15 L157 15" stroke="#5eead4" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M281 15 L297 15" stroke="#5eead4" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M431 15 L447 15" stroke="#5eead4" stroke-width="1.5" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- result -->
+  <g transform="translate(836 116)">
+    <rect width="96" height="68" rx="12" fill="#22c55e" fill-opacity="0.12" stroke="#22c55e" stroke-width="1.5"/>
+    <circle cx="48" cy="26" r="11" class="ok"/>
+    <path d="M42 26 L46.5 30.5 L54.5 21.5" stroke="#0b1220" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="48" y="56" class="small" text-anchor="middle" style="fill:#86efac">green</text>
+  </g>
+  <path class="flow" d="M820 63 C 826 63, 822 130, 832 140" marker-end="url(#arrow)"/>
+  <path class="flow" d="M545 151 L832 151" marker-end="url(#arrow)"/>
+  <path class="flow" d="M820 239 C 826 239, 822 170, 832 162" marker-end="url(#arrow)"/>
+</svg>

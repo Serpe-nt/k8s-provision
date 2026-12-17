@@ -18,6 +18,7 @@
   ansible.builtin.shell:
     cmd: "set -o pipefail && curl -fsSL {{ k8s_packages_sign_key }} | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg"
     creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+    executable: /bin/bash
   # noqa: command-instead-of-module
 
 - name: Touch up gpg key prem
@@ -29,6 +30,20 @@
   ansible.builtin.apt_repository:
     repo: "{{ k8s_packages_apt_repo }}"
     filename: kubernetes.list
+
+# Other repos (e.g. packages.microsoft.com on Azure images) ship their own, often
+# newer, kubeadm/kubelet builds. Without a pin apt picks the highest version.
+- name: Prefer pkgs.k8s.io for Kubernetes packages
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/kubernetes
+    content: |
+      # Managed by Ansible
+      Package: kubeadm kubelet kubectl cri-tools kubernetes-cni
+      Pin: origin "pkgs.k8s.io"
+      Pin-Priority: 1001
+    owner: root
+    group: root
+    mode: "0644"
 
 - name: Install kubelet, kubeadm, kubectl
   ansible.builtin.apt:

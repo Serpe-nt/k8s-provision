@@ -38,11 +38,22 @@
     group: "{{ ansible_user }}"
     mode: "0644"
 
+# `kubectl apply` reports "configured" even when the end state is unchanged, because the
+# operator rewrites fields after every apply. `kubectl diff` exits 0 only when there is
+# nothing to change, so apply runs (and reports a change) only when it is needed.
+- name: Compare the Tigera operator manifest with the cluster
+  ansible.builtin.command:
+    cmd: "kubectl diff -f {{ master_init_tigera_operator_url }}"
+  register: master_init_tigera_diff
+  changed_when: false
+  failed_when: false
+  become: false
+
 - name: Install Tigera operator for managing Calico
   ansible.builtin.command:
     cmd: "kubectl apply -f {{ master_init_tigera_operator_url }}"
-  register: master_init_tigera_result
-  changed_when: "'created' in master_init_tigera_result.stdout or 'configured' in master_init_tigera_result.stdout"
+  when: master_init_tigera_diff.rc != 0
+  changed_when: true
   become: false
 
 - name: Wait for the Tigera operator to be ready
@@ -55,11 +66,19 @@
   retries: 20
   delay: 10
 
+- name: Compare the Calico resources with the cluster
+  ansible.builtin.command:
+    cmd: "kubectl diff -f /etc/k8s_bootstrap/calico-custom-resources.yaml"
+  register: master_init_calico_diff
+  changed_when: false
+  failed_when: false
+  become: false
+
 - name: Install Calico CNI
   ansible.builtin.command:
     cmd: "kubectl apply -f /etc/k8s_bootstrap/calico-custom-resources.yaml"
-  register: master_init_calico_result
-  changed_when: "'created' in master_init_calico_result.stdout or 'configured' in master_init_calico_result.stdout"
+  when: master_init_calico_diff.rc != 0
+  changed_when: true
   become: false
 
 - name: Wait for Calico to be ready

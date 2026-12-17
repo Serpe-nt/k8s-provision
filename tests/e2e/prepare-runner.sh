@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Turn a GitHub-hosted Ubuntu runner into something close to a fresh VM:
+# remove the preinstalled Docker/containerd stack and kubectl, and point the
+# control plane endpoint at this machine.
+set -euo pipefail
+
+echo "::group::Preinstalled container packages"
+dpkg -l | grep -Ei 'containerd|docker|moby|runc|kube' || true
+echo "::endgroup::"
+
+sudo systemctl stop docker.socket docker.service containerd.service 2>/dev/null || true
+mapfile -t pkgs < <(dpkg-query -W -f='${Package}\n' | grep -E '^(docker|moby|containerd|runc|kube)' || true)
+if ((${#pkgs[@]})); then
+  sudo apt-get purge -y "${pkgs[@]}"
+fi
+sudo rm -rf /etc/containerd /var/lib/containerd /var/lib/docker
+sudo ip link delete docker0 2>/dev/null || true
+# Docker leaves FORWARD at DROP, which would hide CNI problems or cause fake ones
+sudo iptables -P FORWARD ACCEPT
+# Make sure the test uses the kubectl the playbook installs
+sudo rm -f /usr/local/bin/kubectl
+# packages.microsoft.com stays configured on purpose: it ships newer kubeadm/kubelet
+# builds, so the run also proves the k8s_packages apt pin picks pkgs.k8s.io.
+
+node_ip=$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1)}')
+echo "${node_ip} cluster-endpoint.k8s.local" | sudo tee -a /etc/hosts
