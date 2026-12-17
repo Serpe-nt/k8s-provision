@@ -7,6 +7,6 @@ network:
         - {{ k8s_net_ip }}/24
       nameservers:
         addresses:
-          - {{ dns_server_ip }}
+          - {{ network_dns_server }}
         search:
-          - {{ dns_search_domain }}
+          - {{ network_dns_search_domain }}

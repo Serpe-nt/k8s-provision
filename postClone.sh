@@ -11,7 +11,7 @@ if [ -z "$1" ]; then
 fi
 
 echo "Changing the hostname..."
-sed -i "s/$(hostname)/"$1"/g" /etc/hosts
+sed -i "s/$(hostname)/$1/g" /etc/hosts
 hostnamectl set-hostname "$1"
 echo "Done!"
 echo ""

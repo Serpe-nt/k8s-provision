@@ -6,5 +6,5 @@
 
 - name: Dismount swap
   ansible.posix.mount:
-    path: "{{ swap_file_path }}"
+    path: "{{ swapoff_file_path }}"
     state: absent

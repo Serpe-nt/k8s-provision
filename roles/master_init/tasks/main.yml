@@ -40,7 +40,7 @@
 
 - name: Install Tigera operator for managing Calico
   ansible.builtin.command:
-    cmd: "kubectl apply -f {{ tigera_operator_manifest_url }}"
+    cmd: "kubectl apply -f {{ master_init_tigera_operator_url }}"
   register: master_init_tigera_result
   changed_when: "'created' in master_init_tigera_result.stdout or 'configured' in master_init_tigera_result.stdout"
   become: false

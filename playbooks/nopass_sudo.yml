@@ -10,4 +10,8 @@
 
   tasks:
     - name: Write sudoers file via inline sudo
-      ansible.builtin.raw: "echo '{{ sudo_password }}' | sudo -S sh -c \"echo 'vaka ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/vaka && chmod 440 /etc/sudoers.d/vaka\""
+      ansible.builtin.raw: >-
+        echo '{{ sudo_password }}' | sudo -S sh -c
+        "echo 'vaka ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/vaka && chmod 440 /etc/sudoers.d/vaka"
+      changed_when: true
+      no_log: true
