@@ -16,6 +16,13 @@ spec:
         encapsulation: None
         natOutgoing: Enabled
         nodeSelector: all()
+        # The operator writes these defaults back into the pool. Listing them keeps
+        # `kubectl diff` clean, so re-running the playbook doesn't re-apply the pool.
+        allowedUses:
+          - Workload
+          - Tunnel
+        assignmentMode: Automatic
+        disableNewAllocations: false
 
 ---
 # This section configures the Calico API server.

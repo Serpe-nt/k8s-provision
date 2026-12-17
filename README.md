@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/ci.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/e2e.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/e2e.yml/badge.svg" alt="E2E"></a>
-  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/security.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/security.yml/badge.svg" alt="Security"></a>
+  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/ci.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/e2e.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/e2e.yml/badge.svg?branch=main" alt="E2E"></a>
+  <a href="https://github.com/Serpe-nt/k8s-provision/actions/workflows/security.yml"><img src="https://github.com/Serpe-nt/k8s-provision/actions/workflows/security.yml/badge.svg?branch=main" alt="Security"></a>
   <img src="https://img.shields.io/badge/ansible--lint-production-brightgreen" alt="ansible-lint: production profile">
   <img src="https://img.shields.io/badge/Kubernetes-v1.35-326CE5?logo=kubernetes&logoColor=white" alt="Kubernetes v1.35">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
